@@ -1,0 +1,28 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11435:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  backend:
+    depends_on:
+      - ollama
+    environment:
+      - CRASH_VLM_MODE=ollama
+      - CRASH_OLLAMA_BASE_URL=http://ollama:11434
+    # If using host Ollama instead of container, set:
+    # - CRASH_OLLAMA_BASE_URL=http://host.docker.internal:11434
+    # and remove the ollama service + depends_on
+
+volumes:
+  ollama-data:
